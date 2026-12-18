@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%A6%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Clickable prototype of three credit risk accelerators: origination, financial spreading and credit memo. Fictional deals and illustrative figures.">
 <title>Credit risk lifecycle prototype: origination, spreading and credit memo</title>
@@ -78,7 +80,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stage.soon .num{border-style:dashed}
 .side .note{font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
 .side .ctx{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px}
-.main{padding:24px 28px 56px;max-width:1440px;width:100%}
+.main{padding:24px 28px 56px;max-width:1440px;width:100%;min-width:0}
+.side .wave2{border-top:1px solid var(--line);padding-top:14px}.side .wave2 h2{margin-bottom:12px}
+.sm{display:none}
 
 /* generic */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow)}
@@ -243,17 +247,25 @@ details>summary{cursor:pointer;font-weight:600}
 .memo-paper p{margin:6px 0}.memo-paper p.pend{background:var(--warn-bg);color:var(--warn-ink);padding:2px 6px;border-radius:4px}
 .memo-paper sup{font-family:'Open Sans',sans-serif;font-size:11px;color:var(--accent-text);font-weight:700;margin-left:1px}
 .memo-paper .notes{font-size:13.5px;padding-left:22px}
-@media (max-width:1100px){.memo-grid{grid-template-columns:1fr}.memo-side{position:static;max-height:none}}
+@media (max-width:1100px){.memo-grid{grid-template-columns:minmax(0,1fr)}.memo-side{position:static;max-height:none}}
 @media (max-width:1100px){
-  .shell{grid-template-columns:1fr}
+  .side .wave2{display:none}
+  .shell{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}
   .stages{display:flex;gap:6px;flex-wrap:wrap}.stage{padding:0 12px 0 0}.stage::before{display:none}.stage .s{display:none}
   .side .note,.side .ctx{display:none}
-  .split,.two,.three{grid-template-columns:1fr}
+  .split,.two,.three{grid-template-columns:minmax(0,1fr)}
   .viewer{position:static}
   .rule{grid-template-columns:30px 1fr;}
   .main{padding:16px}
   .peer{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .top{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 12px;gap:8px}.brand{font-size:15px}.brand small{display:none}
+  .top .spacer{display:none}.top .seg{order:3;width:100%}.top .seg button{flex:1;padding:6px 4px;font-size:13px}
+  .lg{display:none}.sm{display:inline}
+  .main{padding:14px 12px 40px}.page-h h1{font-size:21px}
+  .side{top:auto}
 }
 </style>
 </head>
@@ -429,11 +441,11 @@ function seedDeals() {
     mkDeal({id: 'D-1046', obligor: 'Brightwater Business Services, LLC', ein: '**-***6641', industry: 'Business services', portfolio: 'SME', state: 'CO', facility: 'Term loan', amount: 3.5, tenor: 5, purpose: 'Acquisition of a small competitor', coll: 2, collType: 'Equipment and receivables', guarantors: 'Two owners', groupExposure: 0, rm: 'Priya Nair', ageDays: 14, kyb: mkKyb('cleared', 'cleared', 'cleared', 'cleared'), haveDocs: ALLDOCS}),
     mkDeal({id: 'D-1047', obligor: 'Pinecrest Senior Living Holdings, LLC', ein: '**-***9087', industry: 'Commercial real estate', portfolio: 'CRE', state: 'GA', facility: 'CRE term loan', amount: 64, tenor: 10, purpose: 'Refinance two assisted-living properties', coll: 80, collType: 'Real estate', guarantors: 'Sponsor guaranty', groupExposure: 0, rm: 'Marcus Lee', ageDays: 8, kyb: mkKyb('cleared', 'cleared', 'cleared', 'cleared'), haveDocs: ALLDOCS.concat(['coll'])}),
     mkDeal({id: 'D-1048', obligor: 'Tri-County Dental Group, P.A.', ein: '**-***4150', industry: 'Healthcare services', portfolio: 'SME', state: 'FL', facility: 'Term loan', amount: 2.2, tenor: 0, purpose: 'Practice expansion', coll: 0, collType: 'Equipment', guarantors: '', groupExposure: 0, rm: 'Priya Nair', ageDays: 1, kyb: mkKyb('not-started', 'not-started', 'not-started', 'not-started'), haveDocs: ['term']}),
-    mkDeal({id: 'D-1049', obligor: 'Evergreen Packaging Co.', ein: '**-***3379', industry: 'Industrial manufacturing', portfolio: 'Middle market', state: 'PA', facility: 'Revolving line of credit', amount: 9, tenor: 3, purpose: 'Working capital', coll: 10.5, collType: 'Receivables and inventory', guarantors: 'Two shareholders', groupExposure: 0, rm: 'Dana Whitfield', ageDays: 21, handedOff: true, kyb: mkKyb('cleared', 'cleared', 'cleared', 'cleared'), haveDocs: ALLDOCS.concat(['tax']), covenants: ['Minimum fixed charge coverage 1.10x']})
+    mkDeal({id: 'D-1049', obligor: 'Maplecrest Packaging Co.', ein: '**-***3379', industry: 'Industrial manufacturing', portfolio: 'Middle market', state: 'PA', facility: 'Revolving line of credit', amount: 9, tenor: 3, purpose: 'Working capital', coll: 10.5, collType: 'Receivables and inventory', guarantors: 'Two shareholders', groupExposure: 0, rm: 'Dana Whitfield', ageDays: 21, handedOff: true, kyb: mkKyb('cleared', 'cleared', 'cleared', 'cleared'), haveDocs: ALLDOCS.concat(['tax']), covenants: ['Minimum fixed charge coverage 1.10x']})
   ];
   const seed = {
-    'D-1041': [['Mon 14 Dec 09:12', 'System', 'rules', 'Deal created from RM intake'], ['Mon 14 Dec 09:13', 'System', 'extracted', 'Term sheet fields extracted and confirmed by RM'], ['Tue 15 Dec 15:40', 'KYB Ops', 'rules', 'All four KYB items cleared'], ['Wed 16 Dec 08:05', 'System', 'rules', 'Pre-screen run: eligible, no exceptions']],
-    'D-1044': [['Mon 7 Dec 10:20', 'System', 'rules', 'Deal created from RM intake'], ['Tue 8 Dec 16:02', 'KYB Ops', 'rules', 'Ownership certification requested from borrower'], ['Wed 16 Dec 07:45', 'KYB Ops', 'rules', 'Beneficial owners item blocked: certification outstanding']],
+    'D-1041': [['Mon 14 Dec 09:12', 'System', 'rules', 'Deal created from RM intake'], ['Mon 14 Dec 09:13', 'System', 'extracted', 'Term sheet fields extracted and confirmed by RM'], ['Tue 15 Dec 15:40', 'KYC/KYB Ops', 'rules', 'All four KYC/KYB items cleared'], ['Wed 16 Dec 08:05', 'System', 'rules', 'Pre-screen run: eligible, no exceptions']],
+    'D-1044': [['Mon 7 Dec 10:20', 'System', 'rules', 'Deal created from RM intake'], ['Tue 8 Dec 16:02', 'KYC/KYB Ops', 'rules', 'Ownership certification requested from borrower'], ['Wed 16 Dec 07:45', 'KYC/KYB Ops', 'rules', 'Beneficial owners item blocked: certification outstanding']],
     'D-1049': [['Wed 25 Nov 11:00', 'System', 'rules', 'Deal created'], ['Tue 8 Dec 13:30', 'Dana Whitfield', 'user', 'Hand-off confirmed and sent to Financial Spreading']]
   };
   L.forEach(d => { d.audit = (seed[d.id] || [[ 'Earlier', 'System', 'rules', 'Deal created from RM intake' ]]).map(a => ({t: a[0], who: a[1], badge: a[2], text: a[3]})); });
@@ -460,7 +472,7 @@ function stageOf(d) {
   if (d.handedOff) return 'Handed off';
   const ev = evaluate(d);
   if (!isComplete(d) || !docsOk(d)) return 'Intake';
-  if (!kybCleared(d)) return 'KYB';
+  if (!kybCleared(d)) return 'KYC/KYB';
   if (ev.overall === 'Ineligible' || warnsOpen(d, ev).length) return 'Pre-screen';
   return 'Ready';
 }
@@ -587,7 +599,7 @@ function mkSpread(which) {
     alts: [{scoa: 'oca', conf: 62}, {scoa: 'onca', conf: 31}, {scoa: 'inv', conf: 7}], note: 'Description could be current or non-current'}]} : {};
   const lines = buildLines(r ? 'fs' : 'tax', periods, r ? R_VALS : E_VALS, seeds, extra);
   const sp = {
-    id: r ? 'S-1041' : 'S-1049', dealId: r ? 'D-1041' : 'D-1049', kind: r ? 'fs' : 'tax', name: r ? 'Ridgeline Precision Components, Inc.' : 'Evergreen Packaging Co.',
+    id: r ? 'S-1041' : 'S-1049', dealId: r ? 'D-1041' : 'D-1049', kind: r ? 'fs' : 'tax', name: r ? 'Ridgeline Precision Components, Inc.' : 'Maplecrest Packaging Co.',
     periods, lines, threshold: 85, basis: 'reported', tab: 'workbench', status: 'Needs review', sel: null, focus: [], view: {p: periods[0].id, page: 'BS'},
     adjustments: r ? [
       {id: 'a1', p: 'FY2025', label: 'Gain on sale of land, non-recurring', amount: -1650, kind: 'otherInc', status: 'suggested', conf: 88, source: 'FY2025 audited statements, note 7, page 14', rationale: 'Disclosed as a one-time disposal of an idle parcel.'}
@@ -802,7 +814,7 @@ function tileCounts() {
 }
 function renderPipeline() {
   const c = tileCounts(), F = S.filter;
-  const tiles = [['intake', 'Deals in intake', c.intake], ['kyb', 'Awaiting KYB', c.kyb], ['exc', 'Pre-screen exceptions', c.exc], ['ready', 'Ready for spreading', c.ready]];
+  const tiles = [['intake', 'Deals in intake', c.intake], ['kyb', 'Awaiting KYC/KYB', c.kyb], ['exc', 'Pre-screen exceptions', c.exc], ['ready', 'Ready for spreading', c.ready]];
   let rows = S.deals.map(d => ({d, ev: evaluate(d), st: stageOf(d)}));
   rows = rows.filter(r => {
     if (F.status !== 'all' && r.ev.overall !== F.status) return false;
@@ -862,7 +874,7 @@ function renderWizard() {
         <ul style="margin:6px 0 0;padding-left:18px">${e.evidence.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${e.existing ? `<div class="banner warn" style="margin-top:8px"><div><b>Existing relationship.</b> Group exposure ${fmtM(e.exposure)}${e.facilities ? ` across ${e.facilities} facilities` : ''}. Use this record to avoid a duplicate.</div></div>` : ''}</div>
         <button class="btn ${w.sel === e.id ? 'deep' : ''}" data-act="wiz-pick" data-id="${e.id}" aria-pressed="${w.sel === e.id}">${w.sel === e.id ? 'Selected' : 'Use this entity'}</button></div>`).join('')}</div>` : `<div class="banner info"><div>No matching entity found. You can create a new one below.</div></div>`}
-      <details ${w.sel === 'new' ? 'open' : ''}><summary>None of these: create a new entity</summary>
+      <details ${w.sel === 'new' || (w.q.trim().length >= 2 && !m.length) ? 'open' : ''}><summary>None of these: create a new entity</summary>
         <div class="form-grid mt-s"><div class="field"><label for="nn">Legal name</label><input id="nn" type="text" value="${esc(w.newName)}" data-bind="wiz.newName" placeholder="Registered legal name"></div>
         <div class="field"><label for="ni">Industry</label><select id="ni" data-bind="draft.industry"><option value="">Select industry</option>${Object.keys(APPETITE.industries).map(i => `<option ${d.industry === i ? 'selected' : ''}>${i}</option>`).join('')}</select></div>
         <div class="field"><label for="ns">State</label><input id="ns" type="text" maxlength="2" value="${esc(d.state)}" data-bind="draft.state"></div></div>
@@ -918,7 +930,7 @@ function renderDocs(d, ref) {
     return `<div class="card"><div class="card-h"><b>${t.name}</b> ${t.req ? '<span class="chip">Required</span>' : '<span class="chip">Optional</span>'}
       <span class="grow"></span>${busy ? '<span class="spinner" aria-hidden="true"></span> Reading document' : doc.status === 'uploaded' ? '<span class="chip ok">Received</span>' : '<span class="chip warn">Missing</span>'}
       <button class="btn sm" data-act="upload" data-ref="${ref}" data-doc="${t.id}" ${busy ? 'disabled' : ''}>${doc.status === 'uploaded' ? 'Replace (simulated)' : 'Upload (simulated)'}</button></div>
-      ${doc.fields.length ? `<div class="card-b"><table class="tbl"><thead><tr><th>Field</th><th>Value</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>${doc.fields.map((f, i) => `<tr><td>${esc(f.label)}</td><td>${f.editing ? `<input type="text" aria-label="Edit ${esc(f.label)}" value="${esc(f.value)}" data-bind="docfield.${ref}.${t.id}.${i}" style="max-width:200px">` : `<b>${esc(f.value)}</b>`}</td><td class="muted">${esc(f.source)}</td>
+      ${doc.fields.length ? `<div class="card-b scroll-x"><table class="tbl"><thead><tr><th>Field</th><th>Value</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>${doc.fields.map((f, i) => `<tr><td>${esc(f.label)}</td><td>${f.editing ? `<input type="text" aria-label="Edit ${esc(f.label)}" value="${esc(f.value)}" data-bind="docfield.${ref}.${t.id}.${i}" style="max-width:200px">` : `<b>${esc(f.value)}</b>`}</td><td class="muted">${esc(f.source)}</td>
         <td>${f.state === 'suggested' ? badge('suggested', f.conf + '%') : f.state === 'edited' ? '<span class="chip info">Edited</span>' : '<span class="chip ok">Accepted</span>'}</td>
         <td class="right nowrap">${f.editing ? `<button class="btn sm primary" data-act="field-save" data-ref="${ref}" data-doc="${t.id}" data-i="${i}">Save</button>` : `${f.state === 'suggested' ? `<button class="btn sm" data-act="field-accept" data-ref="${ref}" data-doc="${t.id}" data-i="${i}">Accept</button> ` : ''}<button class="btn sm" data-act="field-edit" data-ref="${ref}" data-doc="${t.id}" data-i="${i}">Edit</button>`}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
   }).join('')}</div>`;
@@ -943,11 +955,11 @@ function applyField(d, f) {
    ============================================================ */
 function renderDeal() {
   const d = curDeal(), ev = evaluate(d), st = stageOf(d), ks = kybSummary(d);
-  const tabs = [['summary', 'Summary'], ['kyb', 'KYB status'], ['prescreen', 'Pre-screen'], ['docs', 'Documents'], ['handoff', 'Hand-off']];
+  const tabs = [['summary', 'Summary'], ['kyb', 'KYC/KYB status'], ['prescreen', 'Pre-screen'], ['docs', 'Documents'], ['handoff', 'Hand-off']];
   const body = {summary: dealSummary, kyb: dealKyb, prescreen: dealPrescreen, docs: d2 => renderDocs(d2, d2.id), handoff: dealHandoff}[S.tab](d, ev);
   return `<div class="page-h"><div class="grow">${S.fromMemo ? '<button class="btn link" data-act="back-memo">Back to credit memo</button> &nbsp; ' : ''}<button class="btn link" data-act="to-pipeline">Back to pipeline</button>
     <h1>${esc(d.obligor)}</h1>
-    <div class="row mt-s"><span class="muted">${d.id}</span><span class="chip">${st}</span>${preChip(ev.overall)}${kybChip(ks)} <span class="muted">KYB</span></div></div>
+    <div class="row mt-s"><span class="muted">${d.id}</span><span class="chip">${st}</span>${preChip(ev.overall)}${kybChip(ks)} <span class="muted">KYC/KYB</span></div></div>
     <div class="right"><div class="muted">${esc(d.facility)}</div><div style="font-size:26px;font-weight:700">${fmtM(d.amount)}</div></div></div>
   <div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${S.tab === t[0]}" data-act="tab" data-t="${t[0]}">${t[1]}${t[0] === 'kyb' && ks !== 'cleared' ? ` <span class="chip cnt ${ks === 'blocked' ? 'bad' : ''}">${d.kyb.filter(k => k.status !== 'cleared').length}</span>` : ''}${t[0] === 'prescreen' && ev.overall !== 'Eligible' && ev.overall !== 'Pending' ? ` <span class="chip cnt ${ev.overall === 'Ineligible' ? 'bad' : 'warn'}">${ev.fails.length + warnsOpen(d, ev).length || ''}</span>` : ''}</button>`).join('')}</div>
   ${body}`;
@@ -977,11 +989,11 @@ function dealSummary(d, ev) {
 }
 function dealKyb(d) {
   const ks = kybSummary(d);
-  const act = k => k.status === 'blocked' ? `<button class="btn sm" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="resend">Resend request</button>` : k.status === 'in-progress' ? `<button class="btn sm" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="simulate">Simulate KYB response</button>` : k.status === 'not-started' ? `<button class="btn sm primary" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="send">Send to KYB ops</button>` : '';
-  return `${ks === 'blocked' ? '<div class="banner bad mb"><div><b>KYB is blocked.</b> Hand-off stays locked until every item is cleared. Resend the request, then wait for the borrower to respond.</div></div>' : ks === 'cleared' ? '<div class="banner ok mb"><div><b>All KYB items are cleared.</b></div></div>' : ''}
-  <div class="card"><div class="card-h"><h2>Hand-off to KYB operations</h2><span class="muted">${d.kyb.filter(k => k.status === 'cleared').length} of 4 cleared</span><span class="grow"></span>${badge('rules')}</div><div class="scroll-x"><table class="tbl"><thead><tr><th>Item</th><th>Status</th><th>Owner</th><th>Due</th><th>Note</th><th></th></tr></thead><tbody>
+  const act = k => k.status === 'blocked' ? `<button class="btn sm" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="resend">Resend request</button>` : k.status === 'in-progress' ? `<button class="btn sm" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="simulate">Simulate KYC/KYB response</button>` : k.status === 'not-started' ? `<button class="btn sm primary" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="send">Send to KYC/KYB ops</button>` : '';
+  return `${ks === 'blocked' ? '<div class="banner bad mb"><div><b>KYC/KYB is blocked.</b> Hand-off stays locked until every item is cleared. Resend the request, then wait for the borrower to respond.</div></div>' : ks === 'cleared' ? '<div class="banner ok mb"><div><b>All KYC/KYB items are cleared.</b></div></div>' : ''}
+  <div class="card"><div class="card-h"><h2>Hand-off to KYC/KYB operations</h2><span class="muted">${d.kyb.filter(k => k.status === 'cleared').length} of 4 cleared</span><span class="grow"></span>${badge('rules')}</div><div class="scroll-x"><table class="tbl"><thead><tr><th>Item</th><th>Status</th><th>Owner</th><th>Due</th><th>Note</th><th></th></tr></thead><tbody>
   ${d.kyb.map(k => `<tr><td><b>${esc(k.name)}</b></td><td>${kybChip(k.status)}</td><td>${esc(k.owner)}</td><td>${esc(k.due || '-')}</td><td class="muted">${esc(k.note)}</td><td class="right">${act(k)}</td></tr>`).join('')}</tbody></table></div></div>
-  <p class="muted mt-s">The prototype simulates the KYB team. In production this panel reads status from the onboarding system.</p>`;
+  <p class="muted mt-s">The prototype simulates the KYC/KYB team. In production this panel reads status from the onboarding system.</p>`;
 }
 function dealPrescreen(d, ev) {
   const A = APPETITE, ind = A.industries[d.industry];
@@ -999,7 +1011,7 @@ function dealPrescreen(d, ev) {
   };
   return `${banner}
   ${sugg.length ? `<div class="card mt"><div class="card-h"><h3>What would make this eligible</h3>${badge('suggested')}</div><div class="card-b col gap-s">${sugg.map((s, i) => `<div class="row">${esc(s.text)} ${s.set ? `<button class="btn sm" data-act="apply-fix" data-i="${i}">Apply</button>` : ''}</div>`).join('')}</div></div>` : ''}
-  <div class="two mt"><div class="card"><div class="card-h"><h2>Rules</h2>${badge('rules')}<span class="muted">Thresholds and actual values, with the policy reference</span></div>
+  <div class="two mt"><div class="card"><div class="card-h"><h2>Rules</h2>${badge('rules')}<span class="muted">Thresholds, actual values and policy references (all illustrative)</span></div>
     ${ev.results.map(r => `<div class="rule">${dotst(r.s)}<div><b>${r.name}</b><div class="muted">${r.ref}</div></div><div><div class="muted">Threshold</div>${esc(r.thr)}</div><div><div class="muted">Actual</div><b>${esc(r.act)}</b>${r.pct != null ? `<div class="bar mt-s" aria-hidden="true"><i class="${r.s === 'fail' ? 'f' : r.s === 'warn' ? 'w' : ''}" style="width:${Math.min(100, r.pct * 100)}%"></i></div>` : ''}</div><div class="right">${r.s === 'warn' ? exc(r.id) : r.s === 'fail' ? '<span class="chip bad">Hard stop</span>' : ''}</div></div>`).join('')}</div>
   <div class="col">
     <div class="card"><div class="card-h"><h3>What-if</h3><span class="muted">Edit the request and watch the result change</span></div><div class="card-b col">
@@ -1019,7 +1031,7 @@ function handoffChecks(d, ev) {
     {ok: d.entity.resolved, t: 'Legal entity confirmed', m: 'Confirm the entity on the Summary tab.'},
     {ok: d.amount > 0 && d.tenor > 0 && !!d.facility && !!d.purpose, t: 'Request is complete', m: 'Amount, tenor, facility and purpose are required.'},
     {ok: !!d.collType && d.coll >= 0 && (d.amount <= APPETITE.guarantorAbove || !!d.guarantors), t: 'Structure is complete', m: 'Collateral and, above the threshold, a guarantor must be recorded.'},
-    {ok: kybCleared(d), t: 'KYB cleared', m: `${d.kyb.filter(k => k.status !== 'cleared').length} KYB item(s) still open.`},
+    {ok: kybCleared(d), t: 'KYC/KYB cleared', m: `${d.kyb.filter(k => k.status !== 'cleared').length} KYC/KYB item(s) still open.`},
     {ok: ev.overall !== 'Pending' && ev.overall !== 'Ineligible' && open.length === 0, t: 'Pre-screen passed or exceptions approved', m: ev.overall === 'Ineligible' ? 'The deal is ineligible as structured.' : ev.overall === 'Pending' ? 'Pre-screen has not run yet.' : `${open.length} exception(s) not yet approved.`},
     {ok: docsOk(d), t: 'Required documents received', m: DOC_TYPES.filter(t => t.req && d.docs[t.id].status !== 'uploaded').map(t => t.name).join('; ') || 'All received'}
   ];
@@ -1361,7 +1373,7 @@ function resolve(src, m) {
     case 'rule': { const r = evaluate(d).results.find(x => x.id === src.id); return {val: r ? r.act : 'not run', label: r ? `${r.name}, ${r.ref}` : 'Rule', kind: 'Rules', note: r ? 'Threshold: ' + r.thr : '', open: 'prescreen'}; }
     case 'overall': return {val: evaluate(d).overall.toLowerCase(), label: 'Pre-screen result', kind: 'Rules', note: 'Eight policy rules run against the deal record', open: 'prescreen'};
     case 'rulesum': { const ev = evaluate(d), bad = ev.fails.concat(ev.warns); return {val: bad.length ? bad.map(r => `${r.name.toLowerCase()} (${r.s === 'fail' ? 'failed' : 'warning'})`).join('; ') : 'all eight rules pass', label: 'Pre-screen rule summary', kind: 'Rules', note: 'Result of each rule is on the Pre-screen tab', open: 'prescreen'}; }
-    case 'kyb': return {val: `${d.kyb.filter(k => k.status === 'cleared').length} of 4 items cleared`, label: 'KYB status', kind: 'Rules', note: 'Read from the onboarding status panel', open: 'kyb'};
+    case 'kyb': return {val: `${d.kyb.filter(k => k.status === 'cleared').length} of 4 items cleared`, label: 'KYC/KYB status', kind: 'Rules', note: 'Read from the onboarding status panel', open: 'kyb'};
     case 'exc': { const ev = evaluate(d), w = ev.warns; return {val: w.length ? w.map(r => `${r.name.toLowerCase()}: ${d.exceptions[r.id] ? d.exceptions[r.id].status : 'not yet routed'}`).join('; ') : 'none required', label: 'Policy exceptions', kind: 'Rules', note: 'From the pre-screen and the exception routing log', open: 'prescreen'}; }
     case 'covs': return {val: d.covenants.length ? d.covenants.join('; ') : 'none proposed', label: 'Proposed covenants', kind: 'Extracted', note: 'Captured in the deal structure', open: 'deal'};
     case 'score': { const sc = scorecard(sp, d); if (!sc) return {val: 'n/m', label: 'Scorecard', kind: 'Calculated', note: '', open: null}; const val = src.id === 'grade' ? `${sc.grade} (${GRADES[sc.grade].toLowerCase()})` : src.id === 'weak' ? (sc.weak.length ? sc.weak.join(', ').toLowerCase() : 'none') : (sc.strong.length ? sc.strong.join(', ').toLowerCase() : 'none'); return {val, label: ({grade: 'Scorecard rating', weak: 'Weakest scorecard factors', strong: 'Strongest scorecard factors'})[src.id], kind: 'Calculated', note: 'Illustrative scorecard, version 0.1. Weighted average of seven factor scores.', open: 'rating'}; }
@@ -1380,7 +1392,7 @@ function genParas(dealId) {
   add('req', 'fact', 'req1', [d.obligor + ' requests a ', dl('amount'), ' ', dl('facility'), ' with a tenor of ', dl('tenor'), '. Purpose: ', dl('purpose'), '. Indicative pricing is ', dl('pricing'), '.']);
   add('req', 'fact', 'req2', ['Pre-screen against risk appetite: ', fx({t: 'overall'}), '. Rules needing attention: ', fx({t: 'rulesum'}), '.']);
   add('bor', 'fact', 'bor1', [d.obligor + ' operates in ', dl('industry'), ' and is based in ', dl('state'), '. It sits in the ', dl('portfolio'), ' portfolio and is managed by ', dl('rm'), '. Group exposure today is ', dl('groupExposure'), '.']);
-  add('bor', 'fact', 'bor2', ['KYB status: ', fx({t: 'kyb'}), '.']);
+  add('bor', 'fact', 'bor2', ['KYC/KYB status: ', fx({t: 'kyb'}), '.']);
   add('bor', 'input', 'bor3', ['Business description, customers, suppliers and competitive position.'], {prompt: 'These facts are not in the source documents, so the draft leaves them to you. Write at least a couple of sentences.'});
   add('ind', 'fact', 'ind1', ['Industry limit after this request: ', fx({t: 'rule', id: 'indlim'}), '.']);
   add('ind', 'fact', 'ind2', ['Single-name and group exposure: ', fx({t: 'rule', id: 'single'}), '.']);
@@ -1457,7 +1469,7 @@ function memoStart(d, sp) {
   <div class="card"><div class="card-h"><h2>Sources for the draft</h2></div><div class="card-b"><ul class="checklist">
     <li>${dotst('pass')}<div><b>Deal record ${d.id}</b><div class="muted">${esc(d.facility)}, ${fmtM(d.amount)}, ${d.tenor} years, from Origination</div></div></li>
     <li>${dotst(sp.status === 'Published' ? 'pass' : 'warn')}<div><b>Financial spread</b><div class="muted">Status: ${sp.status}. ${bl.total ? bl.total + ' open item(s) in the spread. Figures may change.' : 'No open items.'}</div></div></li>
-    <li>${dotst('pass')}<div><b>Pre-screen and KYB</b><div class="muted">${evaluate(d).overall}; ${d.kyb.filter(k => k.status === 'cleared').length} of 4 KYB items cleared</div></div></li></ul>
+    <li>${dotst('pass')}<div><b>Pre-screen and KYC/KYB</b><div class="muted">${evaluate(d).overall}; ${d.kyb.filter(k => k.status === 'cleared').length} of 4 KYC/KYB items cleared</div></div></li></ul>
     ${sp.status !== 'Published' ? '<div class="banner warn mt-s"><div>The spread is not published. You can draft now. The memo cannot go to approval until the spread is published, and any figure that changes is flagged.</div></div>' : ''}
     <div class="row mt"><button class="btn primary" data-act="memo-gen" ${S.role === 'Analyst' ? '' : 'disabled'}>Generate draft (simulated)</button>${S.role !== 'Analyst' ? '<span class="muted">Switch to Credit analyst to generate the draft.</span>' : ''}</div></div></div>`;
 }
@@ -1562,7 +1574,7 @@ function renderMemo() {
    SECTION 19: memo actions
    ============================================================ */
 async function memoGenerate() {
-  const id = S.memoId, steps = ['Gather sources: deal record, spread, pre-screen, KYB', 'Draft each section', 'Link every figure to its source', 'Check for gaps and stale sources'];
+  const id = S.memoId, steps = ['Gather sources: deal record, spread, pre-screen, KYC/KYB', 'Draft each section', 'Link every figure to its source', 'Check for gaps and stale sources'];
   const draw = n => modal('Drafting the memo', `<ul class="prog">${steps.map((s, i) => `<li class="${i < n ? 'done' : i === n ? 'on' : ''}">${i < n ? '\u2713' : i === n ? '<span class="spinner" aria-hidden="true"></span>' : '\u2022'} ${s}</li>`).join('')}</ul><p class="muted mt-s">Simulated. The text is assembled from templates and live data, with no model call.</p>`, []);
   for (let i = 0; i <= steps.length; i++) { draw(i); await sleep(600); }
   closeModal();
@@ -1627,8 +1639,8 @@ function renderSide() {
   const t = tileCounts();
   const sps = Object.values(S.spreads);
   const items = [
-    [1, 'Customer origination', `${t.ready} ready for spreading`], [2, 'Financial spreading', `${sps.filter(s => s.status !== 'Published').length} in progress`],
-    [3, 'Credit memo', `${Object.keys(S.memos).length} drafted`], [4, 'Credit approval', 'Coming next'], [5, 'EL and capital impact', 'Coming next'], [6, 'Capital and ratios', 'Coming next']];
+    [1, 'Origination & onboarding', `${t.ready} ready for spreading`], [2, 'Financial spreading', `${sps.filter(s => s.status !== 'Published').length} in progress`],
+    [3, 'Risk rating & credit memo', `${Object.keys(S.memos).length} drafted`], [4, 'Credit approval', 'Coming next'], [5, 'Booking, EL & CECL impact', 'Coming next'], [6, 'Capital & regulatory reporting', 'Coming next']];
   let ctx = '';
   if (S.view === 'deal' || S.view === 'wizard') { const d = curDeal() || S.draft; ctx = `<div class="ctx"><b>${esc(d.obligor || 'New deal')}</b><br>${d.id}, ${fmtM(d.amount || 0)}</div>`; }
   if (S.view === 'spread') { const sp = curSp(); ctx = `<div class="ctx"><b>${esc(sp.name)}</b><br>${sp.status}</div>`; }
@@ -1636,8 +1648,8 @@ function renderSide() {
   $('#side').innerHTML = `<h2>Credit lifecycle</h2><ol class="stages">${items.map(([n, t_, s]) => {
     const live = n <= 3, cls = n === S.stage ? 'active' : (n < S.stage && live) ? 'done' : live ? '' : 'soon';
     return `<li class="stage ${cls}"><button ${live ? `data-act="stage" data-s="${n}"` : 'aria-disabled="true" tabindex="-1"'} ${n === S.stage ? 'aria-current="step"' : ''}><span class="num">${cls === 'done' ? '\u2713' : n}</span><span><div class="t">${t_}</div><div class="s">${s}</div></span></button></li>`;
-  }).join('')}</ol>${ctx}<div class="note">Prototype with fictional deals and illustrative figures. No real systems are connected.</div>`;
-  $('#roleSeg').innerHTML = ['RM', 'Analyst', 'Reviewer'].map(r => `<button data-act="role" data-r="${r}" aria-pressed="${S.role === r}">${({RM: 'Relationship manager', Analyst: 'Credit analyst', Reviewer: 'Reviewer'})[r]}</button>`).join('');
+  }).join('')}</ol><div class="wave2"><h2>Next wave</h2><ol class="stages">${[[7, 'Documentation & closing'], [8, 'Covenant & early warning'], [9, 'Annual review & renewal'], [10, 'Problem credit & workout'], [11, 'Stress testing']].map(([n, t_]) => `<li class="stage soon"><button aria-disabled="true" tabindex="-1"><span class="num">${n}</span><span><div class="t">${t_}</div></span></button></li>`).join('')}</ol></div>${ctx}<div class="note">Prototype with fictional deals and illustrative figures. Company names are fictional. No real systems are connected.</div>`;
+  $('#roleSeg').innerHTML = ['RM', 'Analyst', 'Reviewer'].map(r => `<button data-act="role" data-r="${r}" aria-pressed="${S.role === r}" aria-label="${({RM: 'Relationship manager', Analyst: 'Credit analyst', Reviewer: 'Reviewer'})[r]}"><span class="lg">${({RM: 'Relationship manager', Analyst: 'Credit analyst', Reviewer: 'Reviewer'})[r]}</span><span class="sm">${({RM: 'RM', Analyst: 'Analyst', Reviewer: 'Reviewer'})[r]}</span></button>`).join('');
 }
 function viewHtml() {
   switch (S.view) {
@@ -1853,9 +1865,9 @@ function handle(act, t, e) {
 
 async function kybAction(i, what) {
   const d = curDeal(), k = d.kyb[i];
-  if (what === 'send') { k.status = 'in-progress'; audit(d, 'Dana Whitfield', 'user', `Sent "${k.name}" to KYB operations`); toast('Sent to KYB operations.'); render(); }
+  if (what === 'send') { k.status = 'in-progress'; audit(d, 'Dana Whitfield', 'user', `Sent "${k.name}" to KYC/KYB operations`); toast('Sent to KYC/KYB operations.'); render(); }
   if (what === 'resend') { k.status = 'in-progress'; k.note = 'Request resent to the borrower on Dec 16.'; k.due = 'Dec 18'; audit(d, 'Dana Whitfield', 'user', `Resent request for "${k.name}"`); toast('Request resent to the borrower.'); render(); }
-  if (what === 'simulate') { toast('Waiting for the KYB team...'); await sleep(900); k.status = 'cleared'; k.note = ''; k.due = ''; audit(d, k.owner, 'rules', `"${k.name}" cleared`); toast('KYB item cleared.'); render(); }
+  if (what === 'simulate') { toast('Waiting for the KYC/KYB team...'); await sleep(900); k.status = 'cleared'; k.note = ''; k.due = ''; audit(d, k.owner, 'rules', `"${k.name}" cleared`); toast('KYC/KYB item cleared.'); render(); }
 }
 async function simulateProcessing() {
   const steps = ['Upload', 'Read the page (OCR)', 'Map to the chart of accounts', 'Run validation checks'];
