@@ -467,13 +467,14 @@ function evaluate(d, A = APPETITE) {
 }
 function warnsOpen(d, ev) { return ev.warns.filter(w => !(d.exceptions[w.id] && d.exceptions[w.id].status === 'approved')); }
 function kybCleared(d) { return d.kyb.every(k => k.status === 'cleared'); }
+function sanctionsCleared(d) { return d.kyb.find(k => k.id === 'sanc').status === 'cleared'; }
 function docsOk(d) { return DOC_TYPES.filter(t => t.req).every(t => d.docs[t.id].status === 'uploaded'); }
 function stageOf(d) {
   if (d.handedOff) return 'Handed off';
   const ev = evaluate(d);
   if (!isComplete(d) || !docsOk(d)) return 'Intake';
-  if (!kybCleared(d)) return 'KYC/KYB';
   if (ev.overall === 'Ineligible' || warnsOpen(d, ev).length) return 'Pre-screen';
+  if (!sanctionsCleared(d)) return 'KYC/KYB';
   return 'Ready';
 }
 function suggestFixes(d, ev) {
@@ -837,7 +838,7 @@ function renderPipeline() {
       ${F.tile || F.status !== 'all' || F.portfolio !== 'all' || F.q ? '<button class="btn sm" data-act="clear-filters">Clear filters</button>' : ''}
     </div>
     <div class="scroll-x"><table class="tbl"><thead><tr><th>Deal</th><th>Stage</th><th class="num">Amount</th><th>Facility</th><th>Portfolio</th><th>RM</th><th class="num">Age</th><th>Pre-screen</th></tr></thead><tbody>
-    ${rows.length ? rows.map(r => `<tr class="click" tabindex="0" data-act="open-deal" data-id="${r.d.id}"><td><b>${esc(r.d.obligor)}</b><div class="muted">${r.d.id}</div></td><td>${r.st}</td><td class="num">${fmtM(r.d.amount)}</td><td>${esc(r.d.facility)}</td><td>${r.d.portfolio}</td><td>${esc(r.d.rm)}</td><td class="num">${r.d.ageDays}d</td><td>${preChip(r.ev.overall)}</td></tr>`).join('') : '<tr><td colspan="8"><div class="empty">No deals match these filters. <button class="btn link" data-act="clear-filters">Clear filters</button></div></td></tr>'}
+    ${rows.length ? rows.map(r => `<tr class="click" tabindex="0" data-act="open-deal" data-id="${r.d.id}"><td><b>${esc(r.d.obligor)}</b><div class="muted">${r.d.id}</div></td><td>${r.st}${r.st === 'Ready' && !kybCleared(r.d) ? ' <span class="chip warn">KYC/KYB open</span>' : ''}</td><td class="num">${fmtM(r.d.amount)}</td><td>${esc(r.d.facility)}</td><td>${r.d.portfolio}</td><td>${esc(r.d.rm)}</td><td class="num">${r.d.ageDays}d</td><td>${preChip(r.ev.overall)}</td></tr>`).join('') : '<tr><td colspan="8"><div class="empty">No deals match these filters. <button class="btn link" data-act="clear-filters">Clear filters</button></div></td></tr>'}
     </tbody></table></div>
   </div>`;
 }
@@ -990,7 +991,7 @@ function dealSummary(d, ev) {
 function dealKyb(d) {
   const ks = kybSummary(d);
   const act = k => k.status === 'blocked' ? `<button class="btn sm" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="resend">Resend request</button>` : k.status === 'in-progress' ? `<button class="btn sm" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="simulate">Simulate KYC/KYB response</button>` : k.status === 'not-started' ? `<button class="btn sm primary" data-act="kyb" data-i="${d.kyb.indexOf(k)}" data-do="send">Send to KYC/KYB ops</button>` : '';
-  return `${ks === 'blocked' ? '<div class="banner bad mb"><div><b>KYC/KYB is blocked.</b> Hand-off stays locked until every item is cleared. Resend the request, then wait for the borrower to respond.</div></div>' : ks === 'cleared' ? '<div class="banner ok mb"><div><b>All KYC/KYB items are cleared.</b></div></div>' : ''}
+  return `${ks === 'blocked' ? '<div class="banner bad mb"><div><b>KYC/KYB is blocked.</b> Spreading and underwriting can proceed once the sanctions screen is clear, but closing and funding stay locked until every item is cleared. Resend the request, then wait for the borrower to respond.</div></div>' : ks === 'cleared' ? '<div class="banner ok mb"><div><b>All KYC/KYB items are cleared.</b></div></div>' : ''}
   <div class="card"><div class="card-h"><h2>Hand-off to KYC/KYB operations</h2><span class="muted">${d.kyb.filter(k => k.status === 'cleared').length} of 4 cleared</span><span class="grow"></span>${badge('rules')}</div><div class="scroll-x"><table class="tbl"><thead><tr><th>Item</th><th>Status</th><th>Owner</th><th>Due</th><th>Note</th><th></th></tr></thead><tbody>
   ${d.kyb.map(k => `<tr><td><b>${esc(k.name)}</b></td><td>${kybChip(k.status)}</td><td>${esc(k.owner)}</td><td>${esc(k.due || '-')}</td><td class="muted">${esc(k.note)}</td><td class="right">${act(k)}</td></tr>`).join('')}</tbody></table></div></div>
   <p class="muted mt-s">The prototype simulates the KYC/KYB team. In production this panel reads status from the onboarding system.</p>`;
@@ -1031,16 +1032,17 @@ function handoffChecks(d, ev) {
     {ok: d.entity.resolved, t: 'Legal entity confirmed', m: 'Confirm the entity on the Summary tab.'},
     {ok: d.amount > 0 && d.tenor > 0 && !!d.facility && !!d.purpose, t: 'Request is complete', m: 'Amount, tenor, facility and purpose are required.'},
     {ok: !!d.collType && d.coll >= 0 && (d.amount <= APPETITE.guarantorAbove || !!d.guarantors), t: 'Structure is complete', m: 'Collateral and, above the threshold, a guarantor must be recorded.'},
-    {ok: kybCleared(d), t: 'KYC/KYB cleared', m: `${d.kyb.filter(k => k.status !== 'cleared').length} KYC/KYB item(s) still open.`},
+    {ok: sanctionsCleared(d), t: 'Sanctions and watchlist screen cleared', m: 'This screen must clear before analyst effort is spent.'},
     {ok: ev.overall !== 'Pending' && ev.overall !== 'Ineligible' && open.length === 0, t: 'Pre-screen passed or exceptions approved', m: ev.overall === 'Ineligible' ? 'The deal is ineligible as structured.' : ev.overall === 'Pending' ? 'Pre-screen has not run yet.' : `${open.length} exception(s) not yet approved.`},
-    {ok: docsOk(d), t: 'Required documents received', m: DOC_TYPES.filter(t => t.req && d.docs[t.id].status !== 'uploaded').map(t => t.name).join('; ') || 'All received'}
+    {ok: docsOk(d), t: 'Required documents received', m: DOC_TYPES.filter(t => t.req && d.docs[t.id].status !== 'uploaded').map(t => t.name).join('; ') || 'All received'},
+    {ok: kybCleared(d), adv: true, t: 'Remaining KYC/KYB items clear before closing', m: `${d.kyb.filter(k => k.status !== 'cleared').length} item(s) still open. This does not block spreading, but closing and funding stay locked until they clear.`}
   ];
 }
 function dealHandoff(d, ev) {
   if (d.handedOff) return `<div class="banner ok"><div class="grow"><b>Sent to Financial Spreading.</b> The structured deal record and documents are with the analyst team.
     <div class="mt-s">${S.spreads[d.id] ? '<button class="btn primary" data-act="open-spreading" data-id="' + d.id + '">Open in Financial Spreading</button>' : '<span class="muted">Extraction is not simulated for this deal in the prototype.</span>'}</div></div></div>`;
-  const cs = handoffChecks(d, ev), all = cs.every(c => c.ok);
-  return `<div class="card"><div class="card-h"><h2>Completeness check before hand-off</h2><span class="grow"></span>${badge('rules')}</div><div class="card-b"><ul class="checklist">${cs.map(c => `<li>${dotst(c.ok ? 'pass' : 'fail')}<div><b>${c.t}</b>${c.ok ? '' : `<div class="muted">${esc(c.m)}</div>`}</div></li>`).join('')}</ul></div>
+  const cs = handoffChecks(d, ev), all = cs.filter(c => !c.adv).every(c => c.ok);
+  return `<div class="card"><div class="card-h"><h2>Completeness check before hand-off</h2><span class="grow"></span>${badge('rules')}</div><div class="card-b"><ul class="checklist">${cs.map(c => `<li>${dotst(c.ok ? 'pass' : c.adv ? 'warn' : 'fail')}<div><b>${c.t}</b>${c.adv ? ' <span class="chip">Advisory</span>' : ''}${c.ok ? '' : `<div class="muted">${esc(c.m)}</div>`}</div></li>`).join('')}</ul></div>
   <div class="card-h" style="border-top:1px solid var(--line);border-bottom:0"><span class="muted">${all ? 'Everything is in place. The RM confirms the hand-off.' : 'Resolve the open items above to unlock hand-off.'}</span><span class="grow"></span><button class="btn primary" data-act="handoff" ${all ? '' : 'disabled'}>Send to Financial Spreading</button></div></div>`;
 }
 /* ============================================================
@@ -1559,7 +1561,8 @@ function renderMemo() {
   <div class="memo-side">
     <div class="card"><div class="card-h"><h3>Before it goes to credit approval</h3></div><div class="card-b"><ul class="checklist">
       ${chk(!g.undecided.length, 'Every paragraph decided', g.undecided.length + ' waiting')}${chk(!g.inputs.length, 'Inputs written', g.inputs.length ? 'Business description is empty' : 'Done')}${chk(!g.stale.length, 'No changed sources', g.stale.length + ' paragraph(s) to refresh')}${chk(g.ratingOk, 'Rating confirmed', g.ratingStale ? 'Inputs changed since you confirmed' : 'Confirm the final rating')}
-      ${chk(g.pub, 'Spread published', `Status: ${sp.status}`, `<button class="btn sm" data-act="to-spread" data-id="${d.id}">Open spread</button>`)}</ul>
+      ${chk(g.pub, 'Spread published', `Status: ${sp.status}`, `<button class="btn sm" data-act="to-spread" data-id="${d.id}">Open spread</button>`)}
+      ${kybCleared(d) ? '' : `<li>${dotst('warn')}<div class="grow"><b>KYC/KYB still open</b> <span class="chip">Advisory</span><div class="muted">Does not block the memo. It must clear before closing.</div></div></li>`}</ul>
       ${m.status === 'Draft' ? `<div class="row mt-s"><button class="btn primary" data-act="memo-send" ${g.total || S.role !== 'Analyst' ? 'disabled' : ''}>Send to credit approval</button>${!g.pub && S.role === 'Analyst' ? '<button class="btn sm" data-act="mark-published" title="Prototype shortcut">Mark spread published (demo)</button>' : ''}</div>`
       : `<div class="banner ok mt-s"><div><b>Sent.</b> Credit approval is the next accelerator. It is not in this prototype.</div></div>${S.role === 'Analyst' ? '<button class="btn mt-s" data-act="memo-recall">Recall to draft</button>' : ''}`}</div></div>
     ${newItems.length && ed ? `<div class="banner info"><div class="grow"><b>${newItems.length} new item${newItems.length > 1 ? 's' : ''} from the sources.</b> The spread or deal changed after the draft.<div class="mt-s"><button class="btn sm" data-act="add-new">Add to draft</button></div></div></div>` : ''}
@@ -1640,7 +1643,7 @@ function renderSide() {
   const sps = Object.values(S.spreads);
   const items = [
     [1, 'Origination & onboarding', `${t.ready} ready for spreading`], [2, 'Financial spreading', `${sps.filter(s => s.status !== 'Published').length} in progress`],
-    [3, 'Risk rating & credit memo', `${Object.keys(S.memos).length} drafted`], [4, 'Credit approval', 'Coming next'], [5, 'Booking, EL & CECL impact', 'Coming next'], [6, 'Capital & regulatory reporting', 'Coming next']];
+    [3, 'Risk rating & credit memo', `${Object.keys(S.memos).length} drafted`], [4, 'Credit approval', 'Coming next'], [5, 'Closing, booking, EL & CECL', 'Coming next'], [6, 'Capital & regulatory reporting', 'Coming next']];
   let ctx = '';
   if (S.view === 'deal' || S.view === 'wizard') { const d = curDeal() || S.draft; ctx = `<div class="ctx"><b>${esc(d.obligor || 'New deal')}</b><br>${d.id}, ${fmtM(d.amount || 0)}</div>`; }
   if (S.view === 'spread') { const sp = curSp(); ctx = `<div class="ctx"><b>${esc(sp.name)}</b><br>${sp.status}</div>`; }
@@ -1648,7 +1651,7 @@ function renderSide() {
   $('#side').innerHTML = `<h2>Credit lifecycle</h2><ol class="stages">${items.map(([n, t_, s]) => {
     const live = n <= 3, cls = n === S.stage ? 'active' : (n < S.stage && live) ? 'done' : live ? '' : 'soon';
     return `<li class="stage ${cls}"><button ${live ? `data-act="stage" data-s="${n}"` : 'aria-disabled="true" tabindex="-1"'} ${n === S.stage ? 'aria-current="step"' : ''}><span class="num">${cls === 'done' ? '\u2713' : n}</span><span><div class="t">${t_}</div><div class="s">${s}</div></span></button></li>`;
-  }).join('')}</ol><div class="wave2"><h2>Next wave</h2><ol class="stages">${[[7, 'Documentation & closing'], [8, 'Covenant & early warning'], [9, 'Annual review & renewal'], [10, 'Problem credit & workout'], [11, 'Stress testing']].map(([n, t_]) => `<li class="stage soon"><button aria-disabled="true" tabindex="-1"><span class="num">${n}</span><span><div class="t">${t_}</div></span></button></li>`).join('')}</ol></div>${ctx}<div class="note">Prototype with fictional deals and illustrative figures. Company names are fictional. No real systems are connected.</div>`;
+  }).join('')}</ol><div class="wave2"><h2>Next wave</h2><ol class="stages">${[[7, 'Covenant & early warning'], [8, 'Annual review & renewal'], [9, 'Problem credit & workout'], [10, 'Stress testing']].map(([n, t_]) => `<li class="stage soon"><button aria-disabled="true" tabindex="-1"><span class="num">${n}</span><span><div class="t">${t_}</div></span></button></li>`).join('')}</ol></div>${ctx}<div class="note">Prototype with fictional deals and illustrative figures. Company names are fictional. No real systems are connected.</div>`;
   $('#roleSeg').innerHTML = ['RM', 'Analyst', 'Reviewer'].map(r => `<button data-act="role" data-r="${r}" aria-pressed="${S.role === r}" aria-label="${({RM: 'Relationship manager', Analyst: 'Credit analyst', Reviewer: 'Reviewer'})[r]}"><span class="lg">${({RM: 'Relationship manager', Analyst: 'Credit analyst', Reviewer: 'Reviewer'})[r]}</span><span class="sm">${({RM: 'RM', Analyst: 'Analyst', Reviewer: 'Reviewer'})[r]}</span></button>`).join('');
 }
 function viewHtml() {
